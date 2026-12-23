@@ -39,3 +39,5 @@ cd android
 ```
 
 L’APK release est généré dans `android/app/build/outputs/apk/release/`. Il embarque le bundle JavaScript et fonctionne sans serveur Metro.
+
+Sur cette branche, l’APK compilé est aussi disponible dans `apk/Memory-Voyage.apk`.
