@@ -1,0 +1,37 @@
+name: Build APK
+
+on:
+  push:
+    branches:
+      - 'vibe/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;36.1.0 ndk;28.2.13676358"
+      - run: npm ci --no-audit --no-fund
+      - run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a
+        working-directory: android
+      - run: unzip -l android/app/build/outputs/apk/release/app-release.apk | grep 'assets/index.android.bundle'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: memory-voyage-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
